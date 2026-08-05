@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}Мои клиенты{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 mt-4">
+    <h2>База получателей (Клиенты)</h2>
+    <!-- Кнопка создания уводит на форму добавления -->
+    <a href="{% url 'mailings:recipient_create' %}" class="btn btn-primary">
+        ➕ Добавить клиента
+    </a>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-striped table-hover bg-white shadow-sm rounded align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>ФИО клиента</th>
+                <th>Электронная почта (Email)</th>
+                <th>Комментарий / Заметка</th>
+                <th class="text-center" style="width: 20%;">Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for recipient in recipients %}
+            <tr>
+                <td class="fw-bold">{{ recipient.full_name }}</td>
+                <td><a href="mailto:{{ recipient.email }}" class="text-decoration-none">{{ recipient.email }}</a></td>
+                <!-- Если комментария нет, фильтр default красиво выведет прочерк -->
+                <td class="text-muted">{{ recipient.comment|default:"—" }}</td>
+                <td class="text-center">
+                    <!-- Кнопка Редактировать (Передает ID в UpdateView) -->
+                    <a href="{% url 'mailings:recipient_update' recipient.pk %}" class="btn btn-sm btn-outline-warning me-1" title="Редактировать">
+                        ✏️
+                    </a>
+
+                    <!-- Кнопка Удалить (Передает ID в DeleteView) -->
+                    <a href="{% url 'mailings:recipient_delete' recipient.pk %}" class="btn btn-sm btn-outline-danger" title="Удалить">
+                        🗑️
+                    </a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" class="text-center text-muted py-4">
+                    У вас пока нет добавленных клиентов. Нажмите кнопку выше, чтобы создать первый контакт!
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}
+    {% if object.pk %}Настройка рассылки{% else %}Создание рассылки{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-10 col-lg-8">
+        <div class="card shadow-sm p-4 mb-5">
+            <h2 class="card-title mb-4 text-center text-primary">
+                {% if object.pk %}✏️ Редактировать рассылку №{{ object.pk }}{% else %}🚀 Новая кампания рассылки{% endif %}
+            </h2>
+
+            <!-- Используем тег crispy вместо фильтра, форму <form> он сгенерирует сам! -->
+            {% crispy form %}
+
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleAllRecipients(status) {
+    // Находим все инпуты с типом checkbox внутри блока формы
+    const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+    checkboxes.forEach(checkbox => {
+        checkbox.checked = status; // ставим True (галочка) или False (пусто)
+    });
+}
+</script>
+
+{% endblock %}

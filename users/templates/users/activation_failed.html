@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Ошибка активации{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6 col-lg-5">
+        <div class="card border-danger shadow-sm p-4 text-center">
+            <div class="text-danger mb-3" style="font-size: 3rem;">⚠️</div>
+            <h2 class="card-title text-danger mb-3">Ссылка недействительна</h2>
+            <div class="card-body text-muted">
+                <p>К сожалению, мы не смогли активировать ваш аккаунт. Это могло произойти по двум причинам:</p>
+                <ul class="text-start mb-4">
+                    <li>Истек срок действия ссылки (она живет ограниченное время).</li>
+                    <li>Ссылка была повреждена или изменена при копировании.</li>
+                </ul>
+                <p>Пожалуйста, пройдите регистрацию заново, чтобы получить свежую ссылку для подтверждения.</p>
+            </div>
+            
+            <div class="d-grid gap-2 mt-2">
+                <!-- Ссылаемся на маршрут регистрации -->
+                <a href="{% url 'users:register' %}" class="btn btn-danger btn-lg">
+                    Перейти к регистрации
+                </a>
+            </div>
+            
+            <div class="text-center mt-3">
+                <small class="text-muted">
+                    Возникли проблемы? Напишите нам в <a href="#" class="text-decoration-none">поддержку</a>.
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

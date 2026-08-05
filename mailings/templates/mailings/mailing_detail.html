@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block title %}Рассылка #{{ mailing.id }}{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm p-4 mt-4">
+    <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-4">
+        <div>
+            <h2>Рассылка #{{ mailing.id }}</h2>
+            <p class="text-muted mb-0">Период: {{ mailing.start_time|date:"d.m.Y H:i" }} — {{ mailing.end_time|date:"d.m.Y H:i" }}</p>
+        </div>
+        <div>
+            {% if mailing.status == 'created' %}
+                <span class="badge bg-secondary fs-5">Создана</span>
+            {% elif mailing.status == 'started' %}
+                <span class="badge bg-success fs-5">Запущена</span>
+            {% else %}
+                <span class="badge bg-danger fs-5">Завершена</span>
+            {% endif %}
+        </div>
+        {% if user.status == 'moderator' or user.is_superuser %}
+            <!-- ================= ИНТЕРФЕЙС МОДЕРАТОРА ================= -->
+            {% if mailing.is_active %}
+                <!-- Модератор видит кнопку остановки, которая ведет на форму ввода причины -->
+                <a href="{% url 'mailings:moderator_stop' mailing.pk %}" class="btn btn-sm btn-danger">
+                    🛑 Приостановить рассылку
+                </a>
+            {% else %}
+                <span class="text-muted small">🔒 Приостановлена (нет прав на запуск)</span>
+            {% endif %}
+
+        {% else %}
+            <!-- ================= ИНТЕРФЕЙС ОБЫЧНОГО ПОЛЬЗОВАТЕЛЯ ================= -->
+             {% if mailing.is_blocked_by_moderator %}
+                <!-- Если модератор забанил рассылку — пользователь видит только строгий замочек -->
+                <span class="badge bg-danger p-2">🔒 Заблокировано модератором</span>
+            {% else %}
+                <!-- Если всё хорошо — выводим его стандартные кнопки СТАРТ / СТОП -->
+                <form method="post" action="{% url 'mailings:mailing_toggle' mailing.pk %}" class="d-inline">
+                    {% csrf_token %}
+                    {% if mailing.is_active %}
+                        <button type="submit" class="btn btn-sm btn-outline-danger">🛑 Остановить</button>
+                    {% else %}
+                        <button type="submit" class="btn btn-sm btn-success">▶️ Запустить</button>
+                    {% endif %}
+                </form>
+            {% endif %}
+        {% endif %}
+    </div>
+
+    <div class="row">
+        <!-- Левая колонка: Письмо -->
+        <div class="col-md-6 mb-4">
+            <div class="p-3 bg-light rounded h-100">
+                <h4 class="text-primary mb-3">Содержимое письма</h4>
+                <h5><strong>Тема:</strong> {{ mailing.message.subject }}</h5>
+                <hr>
+                <p style="white-space: pre-line;">{{ mailing.message.body }}</p>
+            </div>
+        </div>
+
+        <!-- Правая колонка: Получатели -->
+        <div class="col-md-6 mb-4">
+            <div class="p-3 bg-light rounded h-100">
+                <h4 class="text-success mb-3">Список получателей ({{ mailing.recipients.count }})</h4>
+                <div style="max-height: 300px; overflow-y: auto;">
+                    <ul class="list-group">
+                        {% for recipient in mailing.recipients.all %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong class="d-block">{{ recipient.full_name }}</strong>
+                                    <small class="text-muted">{{ recipient.email }}</small>
+                                </div>
+                            </li>
+                        {% empty %}
+                            <li class="list-group-item text-center text-muted">К этой рассылке пока никто не привязан.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-between border-top pt-3 mt-2">
+        <a href="{% url 'mailings:mailing_list' %}" class="btn btn-outline-secondary">Назад к списку</a>
+        <div>
+            <a href="{% url 'mailings:mailing_update' mailing.pk %}" class="btn btn-warning px-4 me-2">✏️ Редактировать</a>
+            <a href="{% url 'mailings:mailing_delete' mailing.pk %}" class="btn btn-danger px-4">🗑️ Удалить</a>
+        </div>
+    </div>
+</div>
+
+{% if user.status == 'moderator' or user.is_superuser %}
+    <div class="alert alert-warning d-flex justify-content-between align-items-center mt-3">
+        <span>Владелец этой рассылки: <strong>{{ mailing.owner.email }}</strong></span>
+        <!-- Кнопка ведет на форму ввода причины бана конкретного владельца -->
+        <a href="{% url 'users:ban_user' mailing.owner.pk %}" class="btn btn-danger btn-sm">
+            🚫 Забанить пользователя
+        </a>
+    </div>
+{% endif %}
+{% endblock %}

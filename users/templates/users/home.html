@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}Главная страница{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    {% if user.is_authenticated %}
+        <!-- ================= СЦЕНАРИЙ 1: ПОЛЬЗОВАТЕЛЬ АВТОРИЗОВАН ================= -->
+        <div class="row">
+            <div class="col-12 mb-4">
+                <div class="p-5 bg-white rounded shadow-sm">
+                    <h2>Панель управления рассылками</h2>
+                    <p class="text-muted">Добро пожаловать, {{ user.email }}! Здесь вы можете управлять вашими кампаниями.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card shadow-sm p-4 mb-4">
+                    <h4 class="card-title mb-3">Мои рассылки</h4>
+                    
+                    {% if total_mailings > 0 %}
+                        <div class="row g-3 mb-4">
+                            <!-- Карточка 1: Всего рассылок -->
+                            <div class="col-md-4">
+                                <div class="p-4 bg-white rounded shadow-sm text-center border-bottom border-secondary border-4">
+                                    <h6 class="text-muted text-uppercase small font-weight-bold mb-2">Всего рассылок</h6>
+                                    <div class="display-5 fw-bold text-dark">{{ total_mailings }}</div>
+                                </div>
+                            </div>
+
+                            <!-- Карточка 2: Активные рассылки -->
+                            <div class="col-md-4">
+                                <div class="p-4 bg-white rounded shadow-sm text-center border-bottom border-success border-4">
+                                    <h6 class="text-muted text-uppercase small font-weight-bold mb-2">Активные рассылки</h6>
+                                    <div class="display-5 fw-bold text-success">{{ active_mailings }}</div>
+                                </div>
+                            </div>
+
+                            <!-- Карточка 3: Клиентская база -->
+                            <div class="col-md-4">
+                                <div class="p-4 bg-white rounded shadow-sm text-center border-bottom border-info border-4">
+                                    <h6 class="text-muted text-uppercase small font-weight-bold mb-2">Ваша база контактов</h6>
+                                    <div class="display-5 fw-bold text-info">{{ total_recipients }}</div>
+                                </div>
+                            </div>
+                    {% else %}
+                        <div class="alert alert-info">
+                            У вас пока нет созданных рассылок. 
+                            <a href="{% url 'mailings:mailing_create' %}" class="alert-link">Создать первую рассылку</a>.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+
+    {% else %}
+        <!-- ================= СЦЕНАРИЙ 2: ЭТО ГОСТЬ ================= -->
+        <div class="p-5 mb-4 bg-dark text-white rounded-3 mt-5 shadow-sm text-center">
+            <div class="container-fluid py-5">
+                <h1 class="display-5 fw-bold">Сервис Автоматических Рассылок</h1>
+                <p class="col-md-8 mx-auto fs-4 text-muted mt-3">
+                    Создавайте списки получателей, планируйте отправку писем и отслеживайте статистику в удобном современном интерфейсе.
+                </p>
+                <div class="mt-4">
+                    <a href="{% url 'users:register' %}" class="btn btn-primary btn-lg me-2">Регистрация</a>
+                    <!-- Когда настроите LoginView, здесь будет рабочая ссылка -->
+                    <a href="{% url 'users:login' %}" class="btn btn-outline-light btn-lg">Войти на сайт</a>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

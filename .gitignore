@@ -1,0 +1,35 @@
+# Секретные ключи и конфигурация (Критически важно для безопасности!)
+.env
+
+# Локальная папка с отчетами отправленных писем
+sent_emails/
+
+# Виртуальное окружение Python
+.venv/
+venv/
+env/
+ENV/
+
+# Временные файлы компиляции Python (кэш кода)
+**/__pycache__/
+*.py[cod]
+*$py.class
+
+# Файлы настроек среды разработки PyCharm (JetBrains)
+.idea/
+*.iws
+*.iml
+*.ipr
+
+# Файлы настроек среды разработки VS Code
+.vscode/
+*.code-workspace
+
+# Логи системы и Celery
+*.log
+celerybeat-schedule
+celerybeat-schedule.db
+
+# Системные файлы операционных систем
+.DS_Store
+Thumbs.db
