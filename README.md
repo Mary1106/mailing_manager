@@ -40,7 +40,7 @@
 Клонируйте репозиторий и активируйте виртуальное окружение:
 ```bash
 git clone https://github.com
-cd имя-репозитория
+cd Mary1106/mailing_manager
 python -m venv .venv
 source .venv/bin/activate  # Для Linux/Mac
 .venv\Scripts\activate     # Для Windows
