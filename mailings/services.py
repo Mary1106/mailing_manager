@@ -27,17 +27,17 @@ def send_mailing_service(mailing_id) -> None:
     # 2. Пробегаемся по получателям
     for recipient in mailing.recipients.all():
 
-        # ================= ЛОГИКА А: РАЗОВАЯ ОТПРАВКА =================
+        # РАЗОВАЯ ОТПРАВКА
         if mailing.sending_type == Mailing.TYPE_ONCE:
-            # Ищем ХОТЯ БЫ ОДИН успешный лог за ВСЁ время
+            # Ищем хотя бы один успешный лог
             already_delivered = MailingLog.objects.filter(
                 mailing=mailing, recipient=recipient, status=MailingLog.STATUS_SUCCESS
             ).exists()
 
             if already_delivered:
-                continue  # Больше не спамим этого клиента
+                continue  # Больше не отсылаем
 
-        # ================= ЛОГИКА Б: ПЕРИОДИЧЕСКАЯ ОТПРАВКА =================
+        # ПЕРИОДИЧЕСКАЯ ОТПРАВКА
         elif mailing.sending_type == Mailing.TYPE_PERIODIC:
             # Высчитываем скользящее окно защиты на основе периодичности
             if mailing.periodicity == "daily":

@@ -8,18 +8,35 @@
         <div class="collapse navbar-collapse" id="navbarNav">
             <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                 {% if user.is_authenticated %}
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'mailings:mailing_list' %}">📋 Рассылки</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'mailings:message_list' %}">✉️ Шаблоны писем</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'mailings:recipient_list' %}">👥 Мои клиенты</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'mailings:mailinglog_list' %}">📜 Журнал отчетов</a>
-                    </li>
+
+                    <!-- РАЗДЕЛЕНИЕ МЕНЮ НА ОСНОВЕ РОЛИ -->
+                    {% if user.is_staff or user.is_superuser %}
+                        <!-- ================= ИНТЕРФЕЙС МОДЕРАТОРА / АДМИНА ================= -->
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'mailings:mailing_list' %}"> Рассылки</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'mailings:recipient_list' %}"> Получатели</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'users:user_list' %}"> Пользователи</a>
+                        </li>
+                    {% else %}
+                        <!-- ================= ИНТЕРФЕЙС ОБЫЧНОГО ПОЛЬЗОВАТЕЛЯ ================= -->
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'mailings:mailing_list' %}"> Рассылки</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'mailings:message_list' %}"> Шаблоны писем</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'mailings:recipient_list' %}"> Мои получатели</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'mailings:mailinglog_list' %}"> Журнал отчетов</a>
+                        </li>
+                    {% endif %}
+
                 {% endif %}
             </ul>
 

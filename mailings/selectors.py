@@ -1,6 +1,6 @@
-# mailings/selectors.py
 from django.utils import timezone
 from .models import Mailing, Recipient
+
 
 def get_user_dashboard_stats(user) -> dict:
     """

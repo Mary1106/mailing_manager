@@ -19,6 +19,10 @@ class RecipientListView(LoginRequiredMixin, ListView):
     context_object_name = "recipients"
 
     def get_queryset(self):
+        # Модератор и админ видят всех получателей
+        if self.request.user.is_staff or self.request.user.is_superuser:
+            return Recipient.objects.all()
+        # Пользователи видят только своих получателей
         return Recipient.objects.filter(owner=self.request.user)
 
 
@@ -108,6 +112,9 @@ class MailingDetailView(DetailView):
     context_object_name = "mailing"
 
     def get_queryset(self):
+        if self.request.user.is_staff or self.request.user.is_superuser:
+            return Mailing.objects.all()  # Модераторы и админы имеют доступ ко всей таблице
+
         return Mailing.objects.filter(owner=self.request.user)
 
     def get_object(self, queryset=None):
@@ -122,7 +129,14 @@ class MailingListView(LoginRequiredMixin, ListView):
     context_object_name = "mailings"
 
     def get_queryset(self):
-        queryset = Mailing.objects.filter(owner=self.request.user)
+        # Если это модератор или суперюзер — отдаем все рассылки из БД
+        if self.request.user.is_staff or self.request.user.is_superuser:
+            queryset = Mailing.objects.all()
+        else:
+            # Обычный пользователь видит только свои
+            queryset = Mailing.objects.filter(owner=self.request.user)
+
+        # Обновляем статусы перед показом
         for mailing in queryset:
             mailing.update_status_by_time()
         return queryset
@@ -221,7 +235,7 @@ class ModeratorStopMailingView(UserPassesTestMixin, FormView):
 
     def test_func(self):
         # Проверка прав: только модераторы и админы
-        return self.request.user.status == 'moderator' or self.request.user.is_superuser
+        return self.request.user.is_staff or self.request.user.is_superuser
 
     def form_valid(self, form):
         mailing_id = self.kwargs['pk']
@@ -239,7 +253,7 @@ class MailingLogListView(LoginRequiredMixin, ListView):
 
     def get_queryset(self):
         """Возвращает логи, отсортированные для правильной группировки"""
-        if self.request.user.status == 'moderator' or self.request.user.is_superuser:
+        if self.request.user.is_staff or self.request.user.is_superuser:
             base_queryset = MailingLog.objects.all()
         else:
             base_queryset = MailingLog.objects.filter(mailing__owner=self.request.user)

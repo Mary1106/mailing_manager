@@ -18,7 +18,7 @@
                 <span class="badge bg-danger fs-5">Завершена</span>
             {% endif %}
         </div>
-        {% if user.status == 'moderator' or user.is_superuser %}
+        {% if user.is_staff or user.is_superuser %}
             <!-- ================= ИНТЕРФЕЙС МОДЕРАТОРА ================= -->
             {% if mailing.is_active %}
                 <!-- Модератор видит кнопку остановки, которая ведет на форму ввода причины -->
@@ -84,16 +84,22 @@
     <div class="d-flex justify-content-between border-top pt-3 mt-2">
         <a href="{% url 'mailings:mailing_list' %}" class="btn btn-outline-secondary">Назад к списку</a>
         <div>
+        <!-- Проверяем: если текущий пользователь НЕ модератор, выводим кнопки управления -->
+        {% if not user.is_staff and not user.is_superuser %}
             <a href="{% url 'mailings:mailing_update' mailing.pk %}" class="btn btn-warning px-4 me-2">✏️ Редактировать</a>
             <a href="{% url 'mailings:mailing_delete' mailing.pk %}" class="btn btn-danger px-4">🗑️ Удалить</a>
-        </div>
+        {% else %}
+            <!-- Для модератора -->
+            <span class="text-muted small align-middle me-2">🔒 Редактирование заблокировано</span>
+        {% endif %}
+    </div>
     </div>
 </div>
 
-{% if user.status == 'moderator' or user.is_superuser %}
+{% if user.is_staff or user.is_superuser %}
     <div class="alert alert-warning d-flex justify-content-between align-items-center mt-3">
         <span>Владелец этой рассылки: <strong>{{ mailing.owner.email }}</strong></span>
-        <!-- Кнопка ведет на форму ввода причины бана конкретного владельца -->
+        <!-- На форму ввода причины бана конкретного владельца -->
         <a href="{% url 'users:ban_user' mailing.owner.pk %}" class="btn btn-danger btn-sm">
             🚫 Забанить пользователя
         </a>

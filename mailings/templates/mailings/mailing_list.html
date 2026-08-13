@@ -4,8 +4,14 @@
 
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4 mt-4">
-    <h2>Кампании рассылок</h2>
-    <a href="{% url 'mailings:mailing_create' %}" class="btn btn-success">Запланировать рассылку</a>
+    {% if user.is_moderator or user.is_superuser %}
+        <h2>Все активные кампании</h2>
+    {% else %}
+        <h2>Кампании рассылок</h2>
+    {% endif %}
+    {% if not user.is_staff and not user.is_superuser %}
+        <a href="{% url 'mailings:mailing_create' %}" class="btn btn-success">Запланировать рассылку</a>
+    {% endif %}
 </div>
 
 <div class="table-responsive">
@@ -38,10 +44,12 @@
                 </td>
                 <td class="text-center">
                     <a href="{% url 'mailings:mailing_detail' mailing.pk %}" class="btn btn-sm btn-outline-info me-1">👁️ Подробнее</a>
-                    <a href="{% url 'mailings:mailing_update' mailing.pk %}" class="btn btn-sm btn-outline-warning me-1">✏️ Изменить</a>
-                    <a href="{% url 'mailings:mailing_delete' mailing.pk %}" class="btn btn-sm btn-outline-danger">🗑️ Удалить</a>
+                    {% if not user.is_staff and not user.is_superuser %}
+                        <a href="{% url 'mailings:mailing_update' mailing.pk %}" class="btn btn-sm btn-outline-warning me-1">✏️ Изменить</a>
+                        <a href="{% url 'mailings:mailing_delete' mailing.pk %}" class="btn btn-sm btn-outline-danger">🗑️ Удалить</a>
+                    {% endif %}
 
-                {% if user.status == 'moderator' or user.is_superuser %}
+                {% if user.is_staff or user.is_superuser %}
                     <!-- ================= ИНТЕРФЕЙС МОДЕРАТОРА ================= -->
                     {% if mailing.is_active %}
                         <!-- Модератор видит кнопку остановки, которая ведет на форму ввода причины -->
