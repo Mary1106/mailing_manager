@@ -8,12 +8,12 @@
     {% if user.is_authenticated %}
 
         {% if user.is_staff or user.is_superuser %}
-            <!-- ================= СЦЕНАРИЙ А: ЗАШЕЛ МОДЕРАТОР / АДМИН ================= -->
+            <!-- ================= ЗАШЕЛ МОДЕРАТОР / АДМИН ================= -->
             <div class="row">
                 <div class="col-12 mb-4">
                     <div class="p-5 bg-light rounded shadow-sm border-start border-warning border-5">
-                        <h2 class="text-dark fw-bold">👑 Административный дашборд модератора</h2>
-                        <p class="text-muted mb-0">Система работает в штатном режиме. Ниже представлена общая статистика сервиса для контроля активности.</p>
+                        <h2 class="text-dark fw-bold">Административный дашборд модератора</h2>
+                        <p class="text-muted mb-0">Общая статистика сервиса.</p>
                     </div>
                 </div>
             </div>
@@ -22,34 +22,34 @@
             <div class="row g-3 mb-4">
                 <div class="col-md-4">
                     <div class="p-4 bg-white rounded shadow-sm text-center border-bottom border-secondary border-4">
-                        <h6 class="text-muted text-uppercase small font-weight-bold mb-2">Всего кампаний в БД</h6>
+                        <h6 class="text-muted text-uppercase small font-weight-bold mb-2">Рассылки</h6>
                         <div class="display-5 fw-bold text-dark">{{ total_mailings }}</div>
-                        <a href="{% url 'mailings:mailing_list' %}" class="btn btn-sm btn-link text-secondary mt-2">🔍 Просмотр рассылок</a>
+                        <a href="{% url 'mailings:mailing_list' %}" class="btn btn-sm btn-link text-secondary mt-2">Управление рассылками</a>
                     </div>
                 </div>
                 <div class="col-md-4">
                     <div class="p-4 bg-white rounded shadow-sm text-center border-bottom border-info border-4">
-                        <h6 class="text-muted text-uppercase small font-weight-bold mb-2">Всего клиентов в БД</h6>
+                        <h6 class="text-muted text-uppercase small font-weight-bold mb-2">Получатели</h6>
                         <div class="display-5 fw-bold text-info">{{ total_recipients }}</div>
-                        <a href="{% url 'mailings:recipient_list' %}" class="btn btn-sm btn-link text-info mt-2">🔍 Просмотр базы</a>
+                        <a href="{% url 'mailings:recipient_list' %}" class="btn btn-sm btn-link text-info mt-2">Просмотр получателей</a>
                     </div>
                 </div>
                 <div class="col-md-4">
                     <div class="p-4 bg-white rounded shadow-sm text-center border-bottom border-warning border-4">
-                        <h6 class="text-muted text-uppercase small font-weight-bold mb-2">Контроль пользователей</h6>
-                        <div class="display-5 fw-bold text-warning">🔒</div>
-                        <a href="{% url 'users:user_list' %}" class="btn btn-sm btn-warning btn-sm px-3 mt-3">👥 Управление юзерами</a>
+                        <h6 class="text-muted text-uppercase small font-weight-bold mb-2">Пользователи</h6>
+                        <div class="display-5 fw-bold text-info">{{ total_users }}</div>
+                        <a href="{% url 'users:user_list' %}" class="btn btn-sm btn-link text-info mt-2">Управление пользователями</a>
                     </div>
                 </div>
             </div>
 
         {% else %}
-            <!-- ================= СЦЕНАРИЙ Б: ЗАШЕЛ ОБЫЧНЫЙ ПОЛЬЗОВАТЕЛЬ ================= -->
+            <!-- ================= ЗАШЕЛ ОБЫЧНЫЙ ПОЛЬЗОВАТЕЛЬ ================= -->
             <div class="row">
                 <div class="col-12 mb-4">
                     <div class="p-5 bg-white rounded shadow-sm">
                         <h2>Панель управления рассылками</h2>
-                        <p class="text-muted">Добро пожаловать в ваш личный кабинет! Здесь вы можете управлять вашими кампаниями.</p>
+                        <p class="text-muted">Добро пожаловать в Ваш личный кабинет! Здесь Вы можете управлять рассылками.</p>
                     </div>
                 </div>
             </div>
@@ -57,14 +57,14 @@
             <div class="row">
                 <div class="col-12">
                     <div class="card shadow-sm p-4 mb-4">
-                        <h4 class="card-title mb-3">Моя статистика</h4>
+                        <h4 class="card-title mb-3">Статистика</h4>
 
                         {% if total_mailings > 0 %}
                             <!-- Первый ряд карточек пользователя -->
                             <div class="row g-3 mb-2">
                                 <div class="col-md-4">
                                     <div class="p-4 bg-white rounded shadow-sm text-center border-bottom border-secondary border-4">
-                                        <h6 class="text-muted text-uppercase small font-weight-bold mb-2">Всего кампаний</h6>
+                                        <h6 class="text-muted text-uppercase small font-weight-bold mb-2">Всего рассылок</h6>
                                         <div class="display-5 fw-bold text-dark">{{ total_mailings }}</div>
                                     </div>
                                 </div>
@@ -76,7 +76,7 @@
                                 </div>
                                 <div class="col-md-4">
                                     <div class="p-4 bg-white rounded shadow-sm text-center border-bottom border-info border-4">
-                                        <h6 class="text-muted text-uppercase small font-weight-bold mb-2">Ваша база контактов</h6>
+                                        <h6 class="text-muted text-uppercase small font-weight-bold mb-2">База контактов</h6>
                                         <div class="display-5 fw-bold text-info">{{ total_recipients }}</div>
                                     </div>
                                 </div>
@@ -92,7 +92,7 @@
                                 </div>
                                 <div class="col-md-4">
                                     <div class="p-4 bg-white rounded shadow-sm text-center border-bottom border-success border-4">
-                                        <h6 class="text-muted text-uppercase small font-weight-bold mb-2">Доставлено (Успешно)</h6>
+                                        <h6 class="text-muted text-uppercase small font-weight-bold mb-2">Доставлено писем</h6>
                                         <div class="display-5 fw-bold text-success">{{ success_logs }}</div>
                                     </div>
                                 </div>
@@ -115,16 +115,16 @@
         {% endif %}
 
     {% else %}
-        <!-- ================= СЦЕНАРИЙ В: АНОНИМНЫЙ ГОСТЬ ================= -->
+        <!-- ================= ЗАШЕЛ АНОНИМНЫЙ ГОСТЬ ================= -->
         <div class="p-5 mb-4 bg-dark text-white rounded-3 mt-5 shadow-sm text-center">
             <div class="container-fluid py-5">
                 <h1 class="display-5 fw-bold">Сервис Автоматических Рассылок</h1>
                 <p class="col-md-8 mx-auto fs-4 text-muted mt-3">
-                    Создавайте списки получателей, планируйте отправку писем и отслеживайте статистику в удобном современном интерфейсе.
+                    Создавайте списки получателей, планируйте отправку писем и отслеживайте статистику.
                 </p>
                 <div class="mt-4">
                     <a href="{% url 'users:register' %}" class="btn btn-primary btn-lg me-2">Регистрация</a>
-                    <a href="{% url 'users:login' %}" class="btn btn-outline-light btn-lg">Войти на сайт</a>
+                    <a href="{% url 'users:login' %}" class="btn btn-outline-light btn-lg">Вход</a>
                 </div>
             </div>
         </div>

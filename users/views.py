@@ -11,11 +11,11 @@ from django.utils import timezone
 from django.utils.encoding import force_str
 from django.utils.http import urlsafe_base64_decode
 from django.views import View
-from django.views.generic import TemplateView, ListView
-from django.views.generic.edit import CreateView, FormView
+from django.views.generic import TemplateView, ListView, DetailView
+from django.views.generic.edit import CreateView, FormView, UpdateView
 
 from mailings.selectors import get_user_dashboard_stats
-from .forms import CustomUserCreationForm, CustomAuthenticationForm, BanUserForm
+from .forms import CustomUserCreationForm, CustomAuthenticationForm, BanUserForm, UserProfileForm
 from .models import CustomUser
 from .services import send_activation_email, ban_user_with_reason_service, unban_user_service
 
@@ -189,3 +189,23 @@ class UserListView(LoginRequiredMixin, UserPassesTestMixin, ListView):
         # Передаем текущий активный фильтр в HTML, чтобы подсвечивать кнопки
         context['current_filter'] = self.request.GET.get('show', 'all')
         return context
+
+
+class UserProfileDetailView(LoginRequiredMixin, DetailView):
+    """Страница просмотра профиля"""
+    model = get_user_model()
+    template_name = 'users/user_profile.html'
+    context_object_name = 'profile_user'
+
+
+class UserProfileUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
+    """Страница редактирования профиля (Защита встроена напрямую)"""
+    model = get_user_model()
+    form_class = UserProfileForm
+    template_name = 'users/user_profile_form.html'
+
+    def test_func(self):
+        return self.request.user.pk == self.kwargs['pk']
+
+    def get_success_url(self):
+        return reverse_lazy('users:profile_detail', kwargs={'pk': self.object.pk})

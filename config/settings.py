@@ -3,7 +3,6 @@ import os
 from dotenv import load_dotenv
 from django.core.mail.backends.filebased import EmailBackend as FileBasedEmailBackend
 import datetime
-from celery.schedules import crontab
 
 load_dotenv()
 

@@ -24,13 +24,11 @@ class MailingForm(forms.ModelForm):
         }
 
     def __init__(self, *args, **kwargs):
-        # 1. Извлекаем пользователя из переданных аргументов (kwargs)
         user = kwargs.pop('user', None)
 
-        # 2. Вызываем стандартный родительский метод __init__
         super().__init__(*args, **kwargs)
 
-        # 3. Если пользователь передан — фильтруем выпадающие списки
+        # Если пользователь передан
         if user:
             # Показываем только те сообщения, которые создал этот пользователь
             self.fields['message'].queryset = Message.objects.filter(owner=user)
@@ -41,7 +39,7 @@ class MailingForm(forms.ModelForm):
         self.helper = FormHelper()
         self.helper.form_method = 'post'
 
-        # Добавляем человеческие подсказки прямо под полями
+        # Добавляем подсказки под полями
         self.fields['sending_type'].help_text = (
             "<strong>Разово:</strong> письмо уйдет клиенту 1 раз. "
             "<strong>Периодично:</strong> будет приходить повторно (например, каждое утро)."
@@ -51,10 +49,10 @@ class MailingForm(forms.ModelForm):
             "достучаться до клиентов в случае технических ошибок сервера."
         )
 
-        # Выстраиваем поля в красивую двухколоночную сетку Bootstrap
+        # Выстраиваем поля в сетку Bootstrap
         self.helper.layout = Layout(
             Fieldset(
-                '📅 Сроки проведения кампании',
+                '📅 Сроки проведения рассылки',
                 Row(
                     Column('start_time', css_class='form-group col-md-6 mb-3'),
                     Column('end_time', css_class='form-group col-md-6 mb-3'),
@@ -71,14 +69,18 @@ class MailingForm(forms.ModelForm):
                 '📝 Содержимое и Получатели',
                 'message',
                 HTML('''
-                                    <div class="d-flex justify-content-between align-items-center mt-3 mb-2">
-                                        <label class="form-label fw-bold mb-0">Выберите получателей:</label>
-                                        <div class="btn-group btn-group-sm">
-                                            <button type="button" class="btn btn-outline-primary" onclick="toggleAllRecipients(true)">✅ Выбрать всех</button>
-                                            <button type="button" class="btn btn-outline-secondary" onclick="toggleAllRecipients(false)">❌ Снять все</button>
-                                        </div>
-                                    </div>
-                                '''),
+                    <div class="d-flex justify-content-between align-items-center mt-3 mb-2">
+                        <label class="form-label fw-bold mb-0">Выберите получателей:</label>
+                    <div class="btn-group btn-group-sm">
+                        <button type="button" class="btn btn-outline-primary" onclick="toggleAllRecipients(true)">
+                        ✅ Выбрать всех
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary" onclick="toggleAllRecipients(false)">
+                        ❌ Снять все
+                        </button>
+                        </div>
+                    </div>
+                     '''),
 
                 'recipients',
             )
@@ -103,8 +105,4 @@ class MailingForm(forms.ModelForm):
         if start_time and end_time and end_time <= start_time:
             self.add_error('end_time', 'Время окончания должно быть позже времени начала!')
 
-        # Обязательно возвращаем словарь в конце
         return cleaned_data
-
-
-

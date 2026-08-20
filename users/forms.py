@@ -50,3 +50,13 @@ class BanUserForm(forms.Form):
         widget=forms.Textarea(attrs={'rows': 3, 'placeholder': 'Укажите причину бана...'})
     )
 
+
+class UserProfileForm(forms.ModelForm):
+    class Meta:
+        model = get_user_model()
+        fields = ('first_name', 'last_name', 'avatar', 'country', 'city', 'comment')
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field_name, field in self.fields.items():
+            field.widget.attrs['class'] = 'form-control'

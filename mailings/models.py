@@ -7,7 +7,7 @@ from config import settings
 class Recipient(models.Model):
     email = models.EmailField(verbose_name='Электронная почта')
     full_name = models.CharField(max_length=200, verbose_name='ФИО')
-    comment = models.TextField(blank=True, null=True,verbose_name='Комментарий')
+    comment = models.TextField(blank=True, null=True, verbose_name='Комментарий')
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, verbose_name='Владелец контакта')
 
     class Meta:
@@ -130,4 +130,3 @@ class MailingLog(models.Model):
 
     def __str__(self):
         return f"Лог #{self.id} для рассылки #{self.mailing.id} ({self.get_status_display()})"
-

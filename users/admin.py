@@ -16,8 +16,8 @@ class CustomUserAdmin(UserAdmin):
     # Настройка полей внутри профиля пользователя в админке
     fieldsets = (
         (None, {'fields': ('email', 'password')}),
-        ('Персональная информация', {'fields': ('first_name', 'last_name')}),
+        ('Персональная информация', {'fields': ('first_name', 'last_name', 'avatar', 'country', 'city', 'comment')}),
         ('Статусы и Права', {'fields': ('is_active', 'is_staff', 'is_superuser', 'is_banned')}),
-        ('🛡️ Модерация и Аудит бана', {'fields': ('ban_reason', 'banned_by')}),
+        ('Модерация', {'fields': ('ban_reason', 'banned_by')}),
         ('Важные даты', {'fields': ('last_login', 'date_joined')}),
     )

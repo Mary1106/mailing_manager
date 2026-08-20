@@ -32,10 +32,10 @@
         {% else %}
             <!-- ================= ИНТЕРФЕЙС ОБЫЧНОГО ПОЛЬЗОВАТЕЛЯ ================= -->
              {% if mailing.is_blocked_by_moderator %}
-                <!-- Если модератор забанил рассылку — пользователь видит только строгий замочек -->
+                <!-- Если модератор забанил рассылку -->
                 <span class="badge bg-danger p-2">🔒 Заблокировано модератором</span>
             {% else %}
-                <!-- Если всё хорошо — выводим его стандартные кнопки СТАРТ / СТОП -->
+                <!-- Если бана нет -->
                 <form method="post" action="{% url 'mailings:mailing_toggle' mailing.pk %}" class="d-inline">
                     {% csrf_token %}
                     {% if mailing.is_active %}
@@ -73,7 +73,7 @@
                                 </div>
                             </li>
                         {% empty %}
-                            <li class="list-group-item text-center text-muted">К этой рассылке пока никто не привязан.</li>
+                            <li class="list-group-item text-center text-muted">В этой рассылке пока нет получателей.</li>
                         {% endfor %}
                     </ul>
                 </div>

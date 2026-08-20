@@ -4,7 +4,7 @@
 
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4 mt-4">
-    <h2>База получателей (Клиенты)</h2>
+    <h2>База получателей</h2>
     <!-- Кнопка создания уводит на форму добавления -->
     {% if not user.is_staff and not user.is_superuser %}
         <a href="{% url 'mailings:recipient_create' %}" class="btn btn-primary">
@@ -17,7 +17,7 @@
     <table class="table table-striped table-hover bg-white shadow-sm rounded align-middle">
         <thead class="table-dark">
             <tr>
-                <th>ФИО клиента</th>
+                <th>ФИО получателя</th>
                 <th>Электронная почта</th>
                 <th>Комментарий</th>
                 <th>Владелец</th>
@@ -52,7 +52,7 @@
             {% empty %}
             <tr>
                 <td colspan="4" class="text-center text-muted py-4">
-                    У вас пока нет добавленных клиентов. Нажмите кнопку выше, чтобы создать первый контакт!
+                    У вас пока нет получателей. Нажмите кнопку выше, чтобы создать первый контакт!
                 </td>
             </tr>
             {% endfor %}

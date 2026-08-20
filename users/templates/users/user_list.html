@@ -47,7 +47,7 @@
                     {% endif %}
                 </td>
                 
-                <!-- ПРИЧИНУ БАНА -->
+                <!-- ПРИЧИНА БАНА -->
                 <td class="text-muted italic">
                     {{ u.ban_reason|default:"—" }}
                 </td>
@@ -63,7 +63,7 @@
                             🚫 Заблокировать
                         </a>
                     {% else %}
-                        <!-- КНОПКА РАЗБЛОКИРОВКИ: Оформлена через форму для безопасного POST-запроса -->
+                        <!-- КНОПКА РАЗБЛОКИРОВКИ -->
                         <form method="post" action="{% url 'users:unban_user' u.pk %}" class="d-inline">
                             {% csrf_token %}
                             <button type="submit" class="btn btn-sm btn-success px-3">

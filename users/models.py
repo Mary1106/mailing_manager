@@ -37,12 +37,17 @@ class CustomUser(AbstractUser):
 
     username = models.CharField(max_length=150, unique=False, blank=True, null=True)
     email = models.EmailField(unique=True)
-    is_active = models.BooleanField(default=False, verbose_name="Доступ разрешен",
-                                    help_text="Флаг автоматически снимается, если пользователь не подтвердил почту или "
-                                              "был забанен модератором.")
+    is_active = models.BooleanField(default=False,
+                                    verbose_name="Доступ разрешен",
+                                    help_text="Флаг автоматически снимается, если пользователь не подтвердил почту "
+                                              "или был забанен модератором.")
     is_banned = models.BooleanField(default=False, verbose_name="Заблокирован модератором")
     ban_reason = models.TextField(blank=True, null=True, verbose_name="Причина блокировки")
     banned_by = models.EmailField(blank=True, null=True, verbose_name="Кто заблокировал")
+    avatar = models.ImageField(upload_to='avatars/', blank=True, null=True, verbose_name="Аватар")
+    country = models.CharField(max_length=150, blank=True, null=True, verbose_name="Страна")
+    city = models.CharField(max_length=150, blank=True, null=True, verbose_name="Город")
+    comment = models.TextField(blank=True, null=True, verbose_name="Комментарий")
 
     USERNAME_FIELD = 'email'
     REQUIRED_FIELDS = []

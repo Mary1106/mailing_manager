@@ -5,14 +5,14 @@
 
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4 mt-4">
-    <h2>📜 Журнал отчетов по кампаниям</h2>
+    <h2>📜 Журнал отчетов по рассылкам</h2>
 </div>
 
-<!-- МАГИЯ DJANGO: Группируем общую кучу логов по объекту рассылки -->
+<!-- Группируем логи по объекту рассылки -->
 {% regroup logs by mailing as mailing_groups %}
 
 {% for group in mailing_groups %}
-    <!-- Отдельный визуальный блок-карточка для каждой рассылки -->
+    <!-- Отдельный блок-карточка для каждой рассылки -->
     <div class="card shadow-sm mb-4 border-start border-primary border-4">
         <div class="card-header bg-light d-flex justify-content-between align-items-center py-3">
             <div>
@@ -21,7 +21,7 @@
                         📊 Рассылка #{{ group.grouper.id }}
                     </a>
                 </h5>
-                <!-- Выводим ТЕМУ сообщения, привязанного к этой рассылке -->
+                <!-- Выводим тему сообщения, привязанного к этой рассылке -->
                 <p class="mb-0 text-dark small">
                     Тема письма: <strong class="text-secondary">«{{ group.grouper.message.subject }}»</strong>
                 </p>
@@ -43,7 +43,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <!-- Перебираем строки логов, которые попали ИМЕННО В ЭТУ группу -->
+                        <!-- Перебираем строки логов текущей группы -->
                         {% for log in group.list %}
                         <tr>
                             <td class="ps-4 text-muted">{{ log.attempt_time|date:"d.m.Y H:i:s" }}</td>
@@ -72,7 +72,7 @@
     </div>
 {% empty %}
     <div class="alert alert-info text-center py-4">
-        Журнал отчетов пока пуст. Здесь появится детальная аналитика, как только Celery совершит первую отправку писем [ccbv.co.uk].
+        Журнал отчетов пока пуст. Здесь появится детальная аналитика, как только произойдет первая отправку писем.
     </div>
 {% endfor %}
 {% endblock %}
