@@ -1,0 +1,15 @@
+[flake8]
+# автоматически сгенерированные файлы и папки
+exclude =
+    .git,
+    __pycache__,
+    .venv,
+    venv,
+    migrations
+
+# максимальная длина строки
+max-line-length = 119
+
+# разрешаем неиспользуемые импорты в __init__.py (для Celery)
+per-file-ignores =
+    config/__init__.py: F401

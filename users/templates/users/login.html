@@ -8,7 +8,7 @@
 <div class="row justify-content-center mt-5">
     <div class="col-md-6 col-lg-5">
 
-        <!-- Вывод зеленых сообщений (например, "Ваш аккаунт успешно активирован!") -->
+        <!-- Вывод 'зеленых' сообщений -->
         {% if messages %}
             {% for message in messages %}
                 <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
@@ -23,8 +23,6 @@
 
             <form method="post">
                 {% csrf_token %}
-
-                <!-- Магия crispy сделает форму красивой -->
                 {{ form|crispy }}
 
                 <div class="d-grid gap-2 mt-4">

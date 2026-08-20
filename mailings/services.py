@@ -6,7 +6,7 @@ from django.utils import timezone
 from .models import MailingLog, Mailing
 
 
-def send_mailing_service(mailing_id) -> None:
+def send_mailing_service(mailing_id):
     """
     Сервисная функция для отправки конкретной рассылки.
     Принимает ID рассылки, отправляет письма всем получателям и пишет логи.
@@ -14,7 +14,6 @@ def send_mailing_service(mailing_id) -> None:
     mailing = Mailing.objects.get(pk=mailing_id)
     current_status = mailing.update_status_by_time()
 
-    # 1. Базовые предохранители
     if (
             not mailing.is_active
             or mailing.is_blocked_by_moderator
@@ -24,22 +23,20 @@ def send_mailing_service(mailing_id) -> None:
 
     now = timezone.now()
 
-    # 2. Пробегаемся по получателям
     for recipient in mailing.recipients.all():
 
-        # ================= ЛОГИКА А: РАЗОВАЯ ОТПРАВКА =================
+        # РАЗОВАЯ ОТПРАВКА
         if mailing.sending_type == Mailing.TYPE_ONCE:
-            # Ищем ХОТЯ БЫ ОДИН успешный лог за ВСЁ время
+            # Ищем хотя бы один успешный лог
             already_delivered = MailingLog.objects.filter(
                 mailing=mailing, recipient=recipient, status=MailingLog.STATUS_SUCCESS
             ).exists()
 
             if already_delivered:
-                continue  # Больше не спамим этого клиента
+                continue  # Больше не отсылаем
 
-        # ================= ЛОГИКА Б: ПЕРИОДИЧЕСКАЯ ОТПРАВКА =================
+        # ПЕРИОДИЧЕСКАЯ ОТПРАВКА
         elif mailing.sending_type == Mailing.TYPE_PERIODIC:
-            # Высчитываем скользящее окно защиты на основе периодичности
             if mailing.periodicity == "daily":
                 time_threshold = now - timedelta(days=1)
             elif mailing.periodicity == "weekly":
@@ -60,7 +57,7 @@ def send_mailing_service(mailing_id) -> None:
             if already_sent_in_period:
                 continue  # В текущем дне/неделе/месяце клиент уже получил письмо
 
-        # 3. НЕПОСРЕДСТВЕННАЯ ОТПРАВКА (если проверки выше пропущены)
+        # НЕПОСРЕДСТВЕННАЯ ОТПРАВКА
         try:
             send_mail(
                 subject=mailing.message.subject,
@@ -90,7 +87,7 @@ def stop_mailing_by_moderator_service(mailing_id, reason):
     """Сервис для принудительной остановки рассылки модератором с уведомлением владельца"""
     mailing = Mailing.objects.get(pk=mailing_id)
 
-    # 1. Выключаем рубильник активности и переводим в Черновик
+    # 1. "Выключаем" активность и переводим в Черновик
     mailing.is_active = False
     mailing.is_blocked_by_moderator = True
     mailing.status = Mailing.STATUS_CREATED
@@ -101,9 +98,9 @@ def stop_mailing_by_moderator_service(mailing_id, reason):
         subject=f'Ваша рассылка #{mailing.id} приостановлена',
         message=(
             f'Здравствуйте!\n\n'
-            f'Ваша кампания рассылки #{mailing.id} была принудительно остановлена модератором.\n'
+            f'Ваша рассылка #{mailing.id} была принудительно остановлена модератором.\n'
             f'Причина остановки: {reason}\n\n'
-            f'Пожалуйста, исправьте нарушения или свяжитесь с администрацией сайта для разъяснения деталей.'
+            f'Пожалуйста, свяжитесь с администрацией сайта для разъяснения деталей.'
         ),
         from_email=settings.DEFAULT_FROM_EMAIL,
         recipient_list=[mailing.owner.email],

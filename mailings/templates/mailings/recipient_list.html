@@ -4,20 +4,23 @@
 
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4 mt-4">
-    <h2>База получателей (Клиенты)</h2>
+    <h2>База получателей</h2>
     <!-- Кнопка создания уводит на форму добавления -->
-    <a href="{% url 'mailings:recipient_create' %}" class="btn btn-primary">
-        ➕ Добавить клиента
-    </a>
+    {% if not user.is_staff and not user.is_superuser %}
+        <a href="{% url 'mailings:recipient_create' %}" class="btn btn-primary">
+            ➕ Добавить клиента
+        </a>
+    {% endif %}
 </div>
 
 <div class="table-responsive">
     <table class="table table-striped table-hover bg-white shadow-sm rounded align-middle">
         <thead class="table-dark">
             <tr>
-                <th>ФИО клиента</th>
-                <th>Электронная почта (Email)</th>
-                <th>Комментарий / Заметка</th>
+                <th>ФИО получателя</th>
+                <th>Электронная почта</th>
+                <th>Комментарий</th>
+                <th>Владелец</th>
                 <th class="text-center" style="width: 20%;">Действия</th>
             </tr>
         </thead>
@@ -28,22 +31,28 @@
                 <td><a href="mailto:{{ recipient.email }}" class="text-decoration-none">{{ recipient.email }}</a></td>
                 <!-- Если комментария нет, фильтр default красиво выведет прочерк -->
                 <td class="text-muted">{{ recipient.comment|default:"—" }}</td>
+                <td><small class="text-muted">{{ recipient.owner.email }}</small></td>
                 <td class="text-center">
-                    <!-- Кнопка Редактировать (Передает ID в UpdateView) -->
-                    <a href="{% url 'mailings:recipient_update' recipient.pk %}" class="btn btn-sm btn-outline-warning me-1" title="Редактировать">
-                        ✏️
-                    </a>
+                    {% if not user.is_staff and not user.is_superuser %}
+                        <!-- Кнопка Редактировать (Передает ID в UpdateView) -->
+                        <a href="{% url 'mailings:recipient_update' recipient.pk %}" class="btn btn-sm btn-outline-warning me-1" title="Редактировать">
+                            ✏️
+                        </a>
 
-                    <!-- Кнопка Удалить (Передает ID в DeleteView) -->
-                    <a href="{% url 'mailings:recipient_delete' recipient.pk %}" class="btn btn-sm btn-outline-danger" title="Удалить">
-                        🗑️
-                    </a>
+                        <!-- Кнопка Удалить (Передает ID в DeleteView) -->
+                        <a href="{% url 'mailings:recipient_delete' recipient.pk %}" class="btn btn-sm btn-outline-danger" title="Удалить">
+                            🗑️
+                        </a>
+                    {% else %}
+                        <!-- Для модератора и админа -->
+                        <span class="text-muted small">🔒 Только чтение</span>
+                    {% endif %}
                 </td>
             </tr>
             {% empty %}
             <tr>
                 <td colspan="4" class="text-center text-muted py-4">
-                    У вас пока нет добавленных клиентов. Нажмите кнопку выше, чтобы создать первый контакт!
+                    У вас пока нет получателей. Нажмите кнопку выше, чтобы создать первый контакт!
                 </td>
             </tr>
             {% endfor %}

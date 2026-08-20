@@ -14,15 +14,21 @@ from .services import send_mailing_service, stop_mailing_by_moderator_service
 
 
 class RecipientListView(LoginRequiredMixin, ListView):
+    """Просмотр списка получателей рассылок"""
     model = Recipient
     template_name = "mailings/recipient_list.html"
     context_object_name = "recipients"
 
     def get_queryset(self):
+        # Модератор и админ видят всех получателей
+        if self.request.user.is_staff or self.request.user.is_superuser:
+            return Recipient.objects.all()
+        # Пользователи видят только своих получателей
         return Recipient.objects.filter(owner=self.request.user)
 
 
 class RecipientCreateView(LoginRequiredMixin, CreateView):
+    """Создание нового получателя рассылок"""
     model = Recipient
     template_name = "mailings/recipient_form.html"
     fields = ("email", "full_name", "comment")
@@ -38,6 +44,7 @@ class RecipientCreateView(LoginRequiredMixin, CreateView):
 
 
 class RecipientUpdateView(LoginRequiredMixin, UpdateView):
+    """Редактирование получателя рассылок"""
     model = Recipient
     template_name = "mailings/recipient_form.html"
     fields = ("email", "full_name", "comment")
@@ -48,6 +55,7 @@ class RecipientUpdateView(LoginRequiredMixin, UpdateView):
 
 
 class RecipientDeleteView(LoginRequiredMixin, DeleteView):
+    """Удаление получателя рассылок"""
     model = Recipient
     template_name = "mailings/recipient_confirm_delete.html"
     success_url = reverse_lazy("mailings:recipient_list")
@@ -64,6 +72,7 @@ class RecipientDeleteView(LoginRequiredMixin, DeleteView):
 
 
 class MessageListView(LoginRequiredMixin, ListView):
+    """Просмотр списка всех сообщений"""
     model = Message
     template_name = "mailings/message_list.html"
     context_object_name = "messages"
@@ -73,6 +82,7 @@ class MessageListView(LoginRequiredMixin, ListView):
 
 
 class MessageCreateView(LoginRequiredMixin, CreateView):
+    """Создание сообщения"""
     model = Message
     template_name = "mailings/message_form.html"
     fields = ("subject", "body")
@@ -84,6 +94,7 @@ class MessageCreateView(LoginRequiredMixin, CreateView):
 
 
 class MessageUpdateView(LoginRequiredMixin, UpdateView):
+    """Редактирование сообщения"""
     model = Message
     template_name = "mailings/message_form.html"
     fields = ("subject", "body")
@@ -94,6 +105,7 @@ class MessageUpdateView(LoginRequiredMixin, UpdateView):
 
 
 class MessageDeleteView(LoginRequiredMixin, DeleteView):
+    """Удаление сообщения"""
     model = Message
     template_name = "mailings/message_confirm_delete.html"
     success_url = reverse_lazy("mailings:message_list")
@@ -103,11 +115,15 @@ class MessageDeleteView(LoginRequiredMixin, DeleteView):
 
 
 class MailingDetailView(DetailView):
+    """Просмотр рассылки"""
     model = Mailing
     template_name = "mailings/mailing_detail.html"
     context_object_name = "mailing"
 
     def get_queryset(self):
+        if self.request.user.is_staff or self.request.user.is_superuser:
+            return Mailing.objects.all()  # Модераторы и админы имеют доступ ко всей таблице
+
         return Mailing.objects.filter(owner=self.request.user)
 
     def get_object(self, queryset=None):
@@ -117,18 +133,27 @@ class MailingDetailView(DetailView):
 
 
 class MailingListView(LoginRequiredMixin, ListView):
+    """Просмотра списка рассылок"""
     model = Mailing
     template_name = "mailings/mailing_list.html"
     context_object_name = "mailings"
 
     def get_queryset(self):
-        queryset = Mailing.objects.filter(owner=self.request.user)
+        # Если это модератор или суперюзер — отдаем все рассылки из БД
+        if self.request.user.is_staff or self.request.user.is_superuser:
+            queryset = Mailing.objects.all()
+        else:
+            # Обычный пользователь видит только свои
+            queryset = Mailing.objects.filter(owner=self.request.user)
+
+        # Обновляем статусы перед показом
         for mailing in queryset:
             mailing.update_status_by_time()
         return queryset
 
 
 class MailingCreateView(LoginRequiredMixin, CreateView):
+    """Создание рассылки"""
     model = Mailing
     form_class = MailingForm
     template_name = "mailings/mailing_form.html"
@@ -149,6 +174,7 @@ class MailingCreateView(LoginRequiredMixin, CreateView):
 
 
 class MailingUpdateView(LoginRequiredMixin, UpdateView):
+    """Редактирование рассылки"""
     model = Mailing
     form_class = MailingForm
     template_name = "mailings/mailing_form.html"
@@ -164,6 +190,7 @@ class MailingUpdateView(LoginRequiredMixin, UpdateView):
 
 
 class MailingDeleteView(LoginRequiredMixin, DeleteView):
+    """Удаление рассылки"""
     model = Mailing
     template_name = "mailings/mailing_confirm_delete.html"
     success_url = reverse_lazy("mailings:mailing_list")
@@ -180,6 +207,7 @@ class MailingDeleteView(LoginRequiredMixin, DeleteView):
 
 
 class ToggleMailingActiveView(LoginRequiredMixin, View):
+    """Переключатель для "ручного" запуска/остановки рассылки владельцем или модератором"""
     def post(self, request, pk):
         mailing = get_object_or_404(Mailing, pk=pk, owner=request.user)
 
@@ -215,13 +243,14 @@ class ToggleMailingActiveView(LoginRequiredMixin, View):
 
 
 class ModeratorStopMailingView(UserPassesTestMixin, FormView):
+    """Остановка (бан) рассылки модератором"""
     template_name = 'mailings/stop_mailing_form.html'
     form_class = BanUserForm
     success_url = reverse_lazy('mailings:mailing_list')
 
     def test_func(self):
         # Проверка прав: только модераторы и админы
-        return self.request.user.status == 'moderator' or self.request.user.is_superuser
+        return self.request.user.is_staff or self.request.user.is_superuser
 
     def form_valid(self, form):
         mailing_id = self.kwargs['pk']
@@ -233,17 +262,17 @@ class ModeratorStopMailingView(UserPassesTestMixin, FormView):
 
 
 class MailingLogListView(LoginRequiredMixin, ListView):
+    """Статистика по рассылкам с группировкой в блоки по ID"""
     model = MailingLog
     template_name = "mailings/mailinglog_list.html"
     context_object_name = "logs"
 
     def get_queryset(self):
         """Возвращает логи, отсортированные для правильной группировки"""
-        if self.request.user.status == 'moderator' or self.request.user.is_superuser:
+        if self.request.user.is_staff or self.request.user.is_superuser:
             base_queryset = MailingLog.objects.all()
         else:
             base_queryset = MailingLog.objects.filter(mailing__owner=self.request.user)
 
-        # КРИТИЧЕСКИ ВАЖНО: сортируем по ID рассылки, чтобы regroup не дублировал блоки
+        # Сортируем по ID рассылки, чтобы regroup не дублировал блоки
         return base_queryset.order_by('-mailing__id', '-attempt_time')
-

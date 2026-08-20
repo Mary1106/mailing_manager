@@ -9,23 +9,49 @@
             <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                 {% if user.is_authenticated %}
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'mailings:mailing_list' %}">📋 Рассылки</a>
+                        <a class="nav-link" href="{% url 'users:profile_detail' user.pk %}">
+                            Мой профиль
+                        </a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'mailings:message_list' %}">✉️ Шаблоны писем</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'mailings:recipient_list' %}">👥 Мои клиенты</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'mailings:mailinglog_list' %}">📜 Журнал отчетов</a>
-                    </li>
+                    <!-- РАЗДЕЛЕНИЕ МЕНЮ НА ОСНОВЕ РОЛИ -->
+                    {% if user.is_staff or user.is_superuser %}
+                        <!-- ================= ИНТЕРФЕЙС МОДЕРАТОРА / АДМИНА ================= -->
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'mailings:mailing_list' %}"> Рассылки</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'mailings:recipient_list' %}"> Получатели</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'users:user_list' %}"> Пользователи</a>
+                        </li>
+                    {% else %}
+                        <!-- ================= ИНТЕРФЕЙС ОБЫЧНОГО ПОЛЬЗОВАТЕЛЯ ================= -->
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'mailings:mailing_list' %}"> Рассылки</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'mailings:message_list' %}"> Шаблоны писем</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'mailings:recipient_list' %}"> Получатели</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'mailings:mailinglog_list' %}"> Журнал отчетов</a>
+                        </li>
+                    {% endif %}
+
                 {% endif %}
             </ul>
 
             <div class="d-flex align-items-center">
                 {% if user.is_authenticated %}
-                    <span class="navbar-text me-3 text-light">Вы вошли как: <strong>{{ user.email }}</strong></span>
+                    <span class="navbar-text me-3 text-light">
+                        Вы вошли как:
+                        <a href="{% url 'users:profile_detail' user.pk %}" class="text-warning fw-bold text-decoration-none">
+                            {{ user.email }}
+                        </a>
+                    </span>
                     <form method="post" action="{% url 'users:logout' %}" class="d-inline">
                         {% csrf_token %}
                         <button type="submit" class="btn btn-outline-danger btn-sm">Выйти</button>

@@ -1,8 +1,5 @@
-from django.db import models
 from django.contrib.auth.models import AbstractUser, BaseUserManager
-import uuid
-from django.utils import timezone
-from datetime import timedelta
+from django.db import models
 
 
 class CustomUserManager(BaseUserManager):
@@ -13,7 +10,7 @@ class CustomUserManager(BaseUserManager):
         email = self.normalize_email(email)
 
         extra_fields.setdefault('is_active', False)
-        extra_fields.setdefault('status', 'unverified')
+        extra_fields.setdefault('is_banned', False)
 
         user = self.model(email=email, **extra_fields)
         user.set_password(password)
@@ -24,7 +21,7 @@ class CustomUserManager(BaseUserManager):
         extra_fields.setdefault('is_staff', True)
         extra_fields.setdefault('is_superuser', True)
         extra_fields.setdefault('is_active', True)
-        extra_fields.setdefault('status', 'active')
+        extra_fields.setdefault('is_banned', False)
 
         if extra_fields.get('is_staff') is not True:
             raise ValueError('Суперпользователь должен иметь is_staff=True.')
@@ -37,20 +34,21 @@ class CustomUserManager(BaseUserManager):
 
 
 class CustomUser(AbstractUser):
-    STATUS_CHOICES = [
-        ('unverified', 'Ожидает подтверждения почты'),
-        ('active', 'Активен'),
-        ('banned', 'Заблокирован модератором'),
-        ('moderator', 'Модератор рассылок'),
-    ]
 
     username = models.CharField(max_length=150, unique=False, blank=True, null=True)
     email = models.EmailField(unique=True)
-    is_active = models.BooleanField(default=False)
-    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='unverified')
+    is_active = models.BooleanField(default=False,
+                                    verbose_name="Доступ разрешен",
+                                    help_text="Флаг автоматически снимается, если пользователь не подтвердил почту "
+                                              "или был забанен модератором.")
+    is_banned = models.BooleanField(default=False, verbose_name="Заблокирован модератором")
+    ban_reason = models.TextField(blank=True, null=True, verbose_name="Причина блокировки")
+    banned_by = models.EmailField(blank=True, null=True, verbose_name="Кто заблокировал")
+    avatar = models.ImageField(upload_to='avatars/', blank=True, null=True, verbose_name="Аватар")
+    country = models.CharField(max_length=150, blank=True, null=True, verbose_name="Страна")
+    city = models.CharField(max_length=150, blank=True, null=True, verbose_name="Город")
+    comment = models.TextField(blank=True, null=True, verbose_name="Комментарий")
 
     USERNAME_FIELD = 'email'
     REQUIRED_FIELDS = []
     objects = CustomUserManager()
-
-

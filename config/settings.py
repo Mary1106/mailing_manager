@@ -1,7 +1,8 @@
 from pathlib import Path
 import os
 from dotenv import load_dotenv
-from celery.schedules import crontab
+from django.core.mail.backends.filebased import EmailBackend as FileBasedEmailBackend
+import datetime
 
 load_dotenv()
 
@@ -109,8 +110,33 @@ DEFAULT_CHARSET = 'utf-8'
 
 
 if DEBUG:
-    # Рассылки в консоль и в файл
-    EMAIL_BACKEND = 'django.core.mail.backends.filebased.EmailBackend'
+    # принудительная запись рассылок и уведомлений в файлы в кодировке в UTF-8
+    class UTF8FileEmailBackend(FileBasedEmailBackend):
+        def write_message(self, message):
+            """
+            Игнорирует внутренние почтовые шифры Django.
+            """
+
+            subject = message.subject
+            body = message.body
+            to_email = ", ".join(message.to)
+
+            # Формируем красивую, человеческую структуру лога письма
+            log_entry = (
+                f"=================================================================\n"
+                f"📅 ДАТА ОТПРАВКИ: {datetime.datetime.now().strftime('%d.%m.%Y %H:%M:%S')}\n"
+                f"👤 КОМУ: {to_email}\n"
+                f"📝 ТЕМА ПИСЬМА: {subject}\n"
+                f"-----------------------------------------------------------------\n"
+                f"{body}\n"
+                f"=================================================================\n\n"
+            )
+
+            # Открываем файл и принудительно пишем в UTF-8
+            with open(self._get_filename(), 'a', encoding='utf-8') as f:
+                f.write(log_entry)
+
+    EMAIL_BACKEND = 'config.settings.UTF8FileEmailBackend'
     EMAIL_FILE_PATH = BASE_DIR / 'sent_emails'
 else:
     # Письма на реальные адреса
@@ -122,6 +148,8 @@ else:
     EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER')
     EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD')
     DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL')
+
+EMAIL_CHARSET = 'utf-8'
 
 LOGIN_REDIRECT_URL = 'home'
 LOGIN_URL = 'users:login'

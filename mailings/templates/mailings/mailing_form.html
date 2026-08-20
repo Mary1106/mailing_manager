@@ -12,14 +12,13 @@
             <h2 class="card-title mb-4 text-center text-primary">
                 {% if object.pk %}✏️ Редактировать рассылку №{{ object.pk }}{% else %}🚀 Новая кампания рассылки{% endif %}
             </h2>
-
-            <!-- Используем тег crispy вместо фильтра, форму <form> он сгенерирует сам! -->
+            <!-- crispy вместо фильтра -->
             {% crispy form %}
-
         </div>
     </div>
 </div>
 
+<!-- это подарила проекту ИИ, но так красивее -->
 <script>
 function toggleAllRecipients(status) {
     // Находим все инпуты с типом checkbox внутри блока формы

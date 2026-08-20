@@ -11,5 +11,5 @@ def check_and_run_mailings_task():
     active_mailings = Mailing.objects.filter(is_active=True)
 
     for mailing in active_mailings:
-        # Отправляем ID рассылки в наш интеллектуальный конвейер
+        # Отправляем ID рассылки в конвейер
         send_mailing_service(mailing_id=mailing.pk)
